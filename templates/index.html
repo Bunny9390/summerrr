@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Food Calorie Estimator</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<div class="container">
+    <h1>🍽 Food Calorie Estimator</h1>
+
+    <form action="/predict" method="post" enctype="multipart/form-data">
+        <label>Upload Food Image</label>
+        <input id="imageInput" type="file" name="image" accept="image/*" required>
+
+        <div class="preview">
+            <img id="imgPreview" alt="Image preview" />
+        </div>
+
+        <label>Enter Quantity</label>
+        <input type="number" name="quantity" required min="1" step="1">
+
+        <label>Unit</label>
+        <select name="unit" required>
+            <option value="pieces" selected>Pieces</option>
+            <option value="grams">Grams</option>
+        </select>
+
+        <button type="submit">Calculate Calories</button>
+    </form>
+
+    {% if error %}
+    <div class="result error">
+        <h2>Result</h2>
+        <p>{{ error }}</p>
+    </div>
+    {% endif %}
+
+    {% if food %}
+    <div class="result">
+        <h2>Result</h2>
+        <p><b>Food:</b> {{ food }}</p>
+        <p><b>Quantity:</b> {{ quantity }} {{ unit }}</p>
+        <p><b>Calories:</b> {{ calories }} kcal</p>
+
+        <a class="download" href="/download?food={{ food|urlencode }}&quantity={{ quantity }}&unit={{ unit|urlencode }}&calories={{ calories }}">
+            Download result
+        </a>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+  const input = document.getElementById('imageInput');
+  const preview = document.getElementById('imgPreview');
+
+  function hidePreview() {
+    preview.src = '';
+    preview.style.display = 'none';
+  }
+
+  input.addEventListener('change', () => {
+    const file = input.files && input.files[0];
+    if (!file) {
+      hidePreview();
+      return;
+    }
+
+    if (!file.type.startsWith('image/')) {
+      hidePreview();
+      return;
+    }
+
+    const url = URL.createObjectURL(file);
+    preview.src = url;
+    preview.style.display = 'block';
+  });
+
+  hidePreview();
+</script>
+
+</body>
+</html>
